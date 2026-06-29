@@ -1,0 +1,72 @@
+FROM archlinux:latest
+
+ARG HOST_UID=1000
+ARG HOST_GID=1000
+ARG HOST_USER=tackle
+ARG HOST_HOME=/home/tackle
+
+RUN set -eux; \
+  pacman -Syu --noconfirm; \
+  pacman -S --needed --noconfirm \
+    alsa-lib \
+    at-spi2-core \
+    adwaita-cursors \
+    bash \
+    ca-certificates \
+    curl \
+    dbus \
+    fontconfig \
+    freetype2 \
+    glfw \
+    hicolor-icon-theme \
+    libglvnd \
+    libpulse \
+    libxcursor \
+    libxkbcommon \
+    mesa \
+    mesa-utils \
+    nss \
+    openal \
+    pciutils \
+    procps-ng \
+    qt6-5compat \
+    qt6-base \
+    qt6-charts \
+    qt6-imageformats \
+    qt6-svg \
+    quazip-qt6 \
+    shadow \
+    vulkan-icd-loader \
+    vulkan-radeon \
+    which \
+    xcb-util-cursor \
+    xorg-xauth \
+    xorg-xrandr \
+    zlib; \
+  pacman -S --needed --noconfirm jdk25-openjdk || pacman -S --needed --noconfirm jdk-openjdk; \
+  if [ ! -x /usr/lib/jvm/java-25-openjdk/bin/java ]; then \
+    java_bin="$(readlink -f /usr/bin/java)"; \
+    java_home="$(dirname "$(dirname "$java_bin")")"; \
+    ln -s "$java_home" /usr/lib/jvm/java-25-openjdk; \
+  fi; \
+  pacman -Scc --noconfirm
+
+RUN set -eux; \
+  if ! getent group "${HOST_GID}" >/dev/null; then \
+    groupadd -g "${HOST_GID}" "${HOST_USER}"; \
+  fi; \
+  group_name="$(getent group "${HOST_GID}" | cut -d: -f1)"; \
+  if ! getent passwd "${HOST_UID}" >/dev/null; then \
+    useradd -m -u "${HOST_UID}" -g "${group_name}" -d "${HOST_HOME}" -s /bin/bash "${HOST_USER}"; \
+  fi; \
+  mkdir -p "${HOST_HOME}/.local/share"; \
+  chown -R "${HOST_UID}:${HOST_GID}" "${HOST_HOME}"
+
+ENV QT_X11_NO_MITSHM=1
+ENV LIBGL_DRI3_ENABLE=1
+ENV XCURSOR_THEME=Adwaita
+
+USER ${HOST_UID}:${HOST_GID}
+WORKDIR ${HOST_HOME}
+
+CMD ["bash"]

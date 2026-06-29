@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "ram_gb": 4,
+    "min_ram_mb": 512,
+    "java_path": "/usr/lib/jvm/java-25-openjdk/bin/java"
+  },
+  "instances": {
+    "distance_horizon": {
+      "name": "Distance Horizon",
+      "profile": "distance-horizon-21-1-2",
+      "window_title": "distance-horizon",
+      "cpu_cores": [0]
+    },
+    "voxy": {
+      "name": "Voxy",
+      "profile": "voxy-26-1-2",
+      "window_title": "voxy",
+      "cpu_cores": [1]
+    }
+  }
+}
